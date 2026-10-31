@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import WriteupCard from '../../components/WriteupCard.astro';
+import NoteItem from '../../components/NoteItem.astro';
+import { getAllTags, getWriteups, getNotes } from '../../utils';
+
+export async function getStaticPaths() {
+  const [tags, writeups, notes] = await Promise.all([getAllTags(), getWriteups(), getNotes()]);
+  return tags.map(([tag]) => ({
+    params: { tag },
+    props: {
+      writeups: writeups.filter((w) => w.data.tags.includes(tag)),
+      notes: notes.filter((n) => n.data.tags.includes(tag)),
+    },
+  }));
+}
+
+const { tag } = Astro.params;
+const { writeups, notes } = Astro.props;
+---
+
+<Base title={`#${tag}`} description={`Write-ups and notes tagged ${tag}.`}>
+  <header class="page-head">
+    <p class="mono prompt">grep -r "#{tag}" ~</p>
+    <h1>#{tag}</h1>
+  </header>
+
+  {
+    writeups.length > 0 && (
+      <>
+        <h2 class="section-title">write-ups</h2>
+        <div class="list">
+          {writeups.map((entry) => (
+            <WriteupCard entry={entry} />
+          ))}
+        </div>
+      </>
+    )
+  }
+  {
+    notes.length > 0 && (
+      <>
+        <h2 class="section-title">notes</h2>
+        {notes.map((entry) => (
+          <NoteItem entry={entry} />
+        ))}
+      </>
+    )
+  }
+</Base>
+
+<style>
+  .list {
+    display: grid;
+    gap: 1rem;
+  }
+</style>

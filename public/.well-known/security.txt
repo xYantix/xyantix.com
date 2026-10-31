@@ -1,0 +1,7 @@
+# Security contact for xyantix.com (RFC 9116)
+# TODO: point Contact at a real inbox once email is set up on the domain.
+Contact: https://xyantix.com/about/
+Expires: 2027-10-31T00:00:00.000Z
+Encryption: https://xyantix.com/pgp.txt
+Preferred-Languages: en
+Canonical: https://xyantix.com/.well-known/security.txt

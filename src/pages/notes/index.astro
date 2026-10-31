@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteItem from '../../components/NoteItem.astro';
+import { getNotes } from '../../utils';
+
+const notes = await getNotes();
+---
+
+<Base title="Notes" description="Short notes, quick findings and links.">
+  <header class="page-head">
+    <p class="mono prompt">tail -f ~/notes</p>
+    <h1>Notes</h1>
+    <p>Short-form: quick findings, payloads, tooling tips and things worth reading.</p>
+  </header>
+
+  <div class="feed">
+    {notes.map((entry) => <NoteItem entry={entry} />)}
+  </div>
+  {notes.length === 0 && <p class="muted mono">nothing here yet.</p>}
+</Base>
+
+<style>
+  .feed {
+    margin-top: 1.5rem;
+  }
+</style>

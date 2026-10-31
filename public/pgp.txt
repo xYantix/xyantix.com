@@ -1,0 +1,5 @@
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+TODO: paste your public key here (gpg --armor --export you@example.com)
+
+-----END PGP PUBLIC KEY BLOCK-----

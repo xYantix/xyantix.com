@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getAllTags } from '../../utils';
+
+const tags = await getAllTags();
+---
+
+<Base title="Tags" description="Browse write-ups and notes by tag.">
+  <header class="page-head">
+    <p class="mono prompt">ls ~/tags</p>
+    <h1>Tags</h1>
+  </header>
+
+  <ul class="tags mono">
+    {
+      tags.map(([tag, n]) => (
+        <li>
+          <a class="tag" href={`/tags/${tag}/`}>{tag}</a>
+          <span class="n">{n}</span>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  .tags {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.5rem 1.5rem;
+  }
+  .tag {
+    font-size: 0.95rem;
+  }
+  .n {
+    color: var(--faint);
+    font-size: 0.75rem;
+    margin-left: 0.4rem;
+  }
+</style>

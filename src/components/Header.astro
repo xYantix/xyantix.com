@@ -1,0 +1,86 @@
+---
+import { NAV, SITE } from '../consts';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(href);
+---
+
+<header>
+  <div class="container bar">
+    <a class="logo mono" href="/" aria-label={`${SITE.title} home`}>
+      <span class="user">root</span><span class="at">@</span><span class="host">{SITE.title}</span><span class="path">:~#</span>
+    </a>
+    <nav aria-label="Main">
+      {
+        NAV.map((item) => (
+          <a href={item.href} class:list={{ active: isActive(item.href) }} aria-current={isActive(item.href) ? 'page' : undefined}>
+            <span class="slash">./</span>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgb(8 9 10 / 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    flex-wrap: wrap;
+    padding-block: 0.5rem;
+  }
+  .logo {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .logo:hover {
+    text-decoration: none;
+  }
+  .user {
+    color: var(--pink);
+  }
+  .at,
+  .path {
+    color: var(--muted);
+  }
+  .host {
+    color: var(--accent);
+  }
+  nav {
+    display: flex;
+    gap: 0.25rem 1rem;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  nav a {
+    color: var(--muted);
+  }
+  nav a:hover,
+  nav a.active {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .slash {
+    color: var(--faint);
+  }
+  @media (max-width: 480px) {
+    .slash {
+      display: none;
+    }
+  }
+</style>

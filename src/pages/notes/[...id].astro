@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteItem from '../../components/NoteItem.astro';
+import { getNotes, formatDate } from '../../utils';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const title = entry.data.title ?? `Note from ${formatDate(entry.data.date)}`;
+const description = entry.body?.replace(/[#*`>\[\]]/g, '').trim().slice(0, 155);
+---
+
+<Base title={title} description={description} type="article">
+  <a class="back mono" href="/notes/">← cd ../notes</a>
+  <NoteItem entry={entry} />
+</Base>
+
+<style>
+  .back {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+</style>

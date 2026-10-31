@@ -1,0 +1,38 @@
+---
+import { SITE, SOCIALS } from '../consts';
+---
+
+<footer>
+  <div class="container row mono">
+    <span class="muted">© {new Date().getFullYear()} {SITE.author} · <a href="/.well-known/security.txt">security.txt</a> · <a href="/pgp.txt">pgp</a> · <a href="/rss.xml">rss</a></span>
+    <span class="links">
+      {SOCIALS.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.label}</a>)}
+    </span>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 0;
+    font-size: 0.8rem;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    flex-wrap: wrap;
+  }
+  .muted a,
+  .links a {
+    color: var(--muted);
+  }
+  .muted a:hover,
+  .links a:hover {
+    color: var(--accent);
+  }
+  .links {
+    display: flex;
+    gap: 1rem;
+  }
+</style>

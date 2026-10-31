@@ -1,0 +1,247 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getWriteups, formatDate, readingTime } from '../../utils';
+
+export async function getStaticPaths() {
+  const writeups = await getWriteups();
+  return writeups.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, newer: writeups[i - 1], older: writeups[i + 1] },
+  }));
+}
+
+const { entry, newer, older } = Astro.props;
+const { title, description, date, updated, tags, severity, cve, program, bounty, status, draft } = entry.data;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const meta = [
+  ['date', formatDate(date)],
+  updated && ['updated', formatDate(updated)],
+  severity && ['severity', severity],
+  cve && ['cve', cve],
+  program && ['program', program],
+  bounty && ['bounty', bounty],
+  status && ['status', status],
+  ['read', readingTime(entry.body)],
+].filter(Boolean) as [string, string][];
+---
+
+<Base title={title} description={description} type="article">
+  <article>
+    <a class="back mono" href="/writeups/">← cd ../writeups</a>
+
+    <header class="head">
+      {draft && <p class="draft mono">// DRAFT — not visible in production builds</p>}
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+    </header>
+
+    <div class="term" role="group" aria-label="Report details">
+      <div class="term-bar">
+        <span></span><span></span><span></span>
+        <code>cat {entry.id}.meta</code>
+      </div>
+      <dl>
+        {
+          meta.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{k === 'severity' ? <span class={`sev sev-${v}`}>{v}</span> : v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {
+        tags.length > 0 && (
+          <div class="tags">
+            {tags.map((t) => (
+              <a class="tag" href={`/tags/${t}/`}>{t}</a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    {
+      toc.length > 2 && (
+        <details class="toc" open>
+          <summary class="mono">contents</summary>
+          <ol>
+            {toc.map((h) => (
+              <li class={`d${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <nav class="pager mono" aria-label="More write-ups">
+      {older ? <a href={`/writeups/${older.id}/`}>← {older.data.title}</a> : <span />}
+      {newer && <a class="next" href={`/writeups/${newer.id}/`}>{newer.data.title} →</a>}
+    </nav>
+  </article>
+</Base>
+
+<script>
+  // Add a copy button to every code block.
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    pre.replaceWith(wrap);
+    wrap.append(pre);
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.type = 'button';
+    btn.textContent = 'copy';
+    btn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(pre.innerText);
+      btn.textContent = 'copied';
+      setTimeout(() => (btn.textContent = 'copy'), 1500);
+    });
+    wrap.append(btn);
+  }
+</script>
+
+<style>
+  .back {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  .head h1 {
+    font-size: clamp(1.7rem, 5.5vw, 2.4rem);
+    margin: 1.25rem 0 0.75rem;
+  }
+  .lede {
+    margin: 0;
+    font-size: 1.12rem;
+    color: var(--muted);
+  }
+  .draft {
+    margin: 1.25rem 0 0;
+    color: var(--pink);
+    font-size: 0.8rem;
+  }
+  .term {
+    margin: 2rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    overflow: hidden;
+  }
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .term-bar span {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--faint);
+  }
+  .term-bar span:first-child {
+    background: var(--sev-critical);
+  }
+  .term-bar span:nth-child(2) {
+    background: var(--amber);
+  }
+  .term-bar span:nth-child(3) {
+    background: var(--accent-dim);
+  }
+  .term-bar code {
+    margin-left: 0.5rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+    padding: 1rem 1rem 0.25rem;
+  }
+  dt {
+    color: var(--faint);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  dd {
+    margin: 0.1rem 0 0;
+    color: var(--text);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem 1rem;
+  }
+  .toc {
+    margin: 0 0 2rem;
+    padding: 0.75rem 1rem;
+    border-left: 2px solid var(--accent-dim);
+    background: rgb(125 255 179 / 0.03);
+  }
+  .toc summary {
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .toc ol {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.92rem;
+  }
+  .toc li::before {
+    content: '› ';
+    font-family: var(--mono);
+    color: var(--accent-dim);
+  }
+  .toc li.d3 {
+    margin-left: 1.1rem;
+  }
+  .toc li.d3::before {
+    content: '└ ';
+    color: var(--faint);
+  }
+  .toc a {
+    color: var(--text);
+  }
+  .toc a:hover {
+    color: var(--accent);
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--border);
+    font-size: 0.85rem;
+  }
+  .pager .next {
+    text-align: right;
+    margin-left: auto;
+  }
+</style>

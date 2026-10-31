@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import WriteupCard from '../../components/WriteupCard.astro';
+import { getWriteups } from '../../utils';
+
+const writeups = await getWriteups();
+const byYear = Map.groupBy(writeups, (w) => w.data.date.getUTCFullYear());
+---
+
+<Base title="Write-ups" description="Bug bounty reports and security research write-ups.">
+  <header class="page-head">
+    <p class="mono prompt">ls -lt ~/writeups</p>
+    <h1>Write-ups</h1>
+    <p>Bug bounty reports, vulnerability research and deep dives. {writeups.length} total.</p>
+  </header>
+
+  {
+    [...byYear].map(([year, items]) => (
+      <section>
+        <h2 class="section-title">{year}</h2>
+        <div class="list">
+          {items.map((entry) => (
+            <WriteupCard entry={entry} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+  {writeups.length === 0 && <p class="muted mono">nothing here yet.</p>}
+</Base>
+
+<style>
+  .list {
+    display: grid;
+    gap: 1rem;
+  }
+</style>

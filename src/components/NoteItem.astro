@@ -1,0 +1,100 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { formatDate } from '../utils';
+
+interface Props {
+  entry: CollectionEntry<'notes'>;
+}
+
+const { entry } = Astro.props;
+const { title, date, tags, link, draft } = entry.data;
+const { Content } = await render(entry);
+---
+
+<article class="note" id={entry.id}>
+  <div class="meta mono">
+    <a class="stamp" href={`/notes/${entry.id}/`}>
+      <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    </a>
+    {draft && <span class="draft">draft</span>}
+  </div>
+  <div class="body">
+    {title && <h3>{title}</h3>}
+    <div class="prose">
+      <Content />
+    </div>
+    {
+      link && (
+        <a class="link mono" href={link} rel="noopener" target="_blank">
+          → {new URL(link).hostname}
+        </a>
+      )
+    }
+    {
+      tags.length > 0 && (
+        <div class="tags">
+          {tags.map((t) => (
+            <a class="tag" href={`/tags/${t}/`}>{t}</a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .note {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .meta {
+    font-size: 0.78rem;
+    padding-top: 0.3rem;
+  }
+  .stamp {
+    color: var(--muted);
+  }
+  .stamp:hover {
+    color: var(--accent);
+  }
+  .draft {
+    display: block;
+    color: var(--pink);
+  }
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+  }
+  .body {
+    min-width: 0;
+  }
+  .prose :global(p) {
+    margin: 0 0 0.6rem;
+  }
+  .prose :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .prose :global(pre) {
+    margin: 0.75rem 0;
+  }
+  .link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.6rem;
+  }
+  @media (max-width: 560px) {
+    .note {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+</style>
