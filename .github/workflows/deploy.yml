@@ -10,6 +10,10 @@ permissions:
   pages: write
   id-token: write
 
+# Set to "false" to build and deploy the Astro site again.
+env:
+  UNDER_CONSTRUCTION: "true"
+
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -19,15 +23,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - if: env.UNDER_CONSTRUCTION != 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run build
+      - if: env.UNDER_CONSTRUCTION != 'true'
+        run: npm ci
+      - if: env.UNDER_CONSTRUCTION != 'true'
+        run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: ${{ env.UNDER_CONSTRUCTION == 'true' && 'under-construction' || 'dist' }}
 
   deploy:
     needs: build

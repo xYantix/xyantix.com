@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>xyantix.com · under construction</title>
+<style>
+  :root { --bg:#08090a; --text:#d6dfda; --muted:#7b8a83; --accent:#7dffb3; --border:#212a26; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center; padding: 2rem;
+    background: var(--bg); color: var(--text);
+    font: 16px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  main { max-width: 34rem; border: 1px solid var(--border); padding: 2rem 2.25rem; }
+  h1 { margin: 0 0 .75rem; font-size: 1.25rem; font-weight: 600; color: var(--accent); }
+  h1::before { content: "$ "; color: var(--muted); }
+  p { margin: 0; color: var(--muted); }
+  .cursor { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.15em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>xyantix.com</h1>
+  <p>Under construction. Check back soon. <span class="cursor" aria-hidden="true"></span></p>
+</main>
+</body>
+</html>
